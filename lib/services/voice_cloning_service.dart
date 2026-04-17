@@ -5,7 +5,12 @@ import 'package:voicetap/services/api_service.dart';
 
 class VoiceCloningService {
   final _recorder = AudioRecorder();
-  final ApiService _apiService = ApiService();
+  ApiService? _apiService;
+  
+  ApiService get apiService {
+    _apiService ??= ApiService();
+    return _apiService!;
+  }
 
   Future<bool> hasPermission() async {
     return await _recorder.hasPermission();
@@ -22,16 +27,9 @@ class VoiceCloningService {
     return await _recorder.stop();
   }
 
-  Future<String?> recordAndUploadSample() async {
-    // This is a high-level orchestration method
-    // In a real UI, we'd probably want to show progress
-    return null; 
-  }
-
-  /// Uploads the reference voice sample to MinIO in the clones/ bucket
   Future<String?> uploadCloneSample(File file) async {
     try {
-      final result = await _apiService.uploadToMinio(file, destDir: 'clones');
+      final result = await apiService.uploadToMinio(file, destDir: 'clones');
       return result;
     } catch (e) {
       print('Clone Upload Error: $e');

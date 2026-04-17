@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set active = "subscriptions" %}
+
+{% block title %}Subscriptions - VoiceTap Admin{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Subscriptions</h1>
+    <span style="color: #a1a1aa;">Premium user management</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Free Plan</h3>
+        <div class="value" style="font-size: 16px; color: #a1a1aa;">5 taps/day</div>
+    </div>
+    <div class="stat-card">
+        <h3>Premium Plan</h3>
+        <div class="value" style="font-size: 16px; color: #22c55e;">Unlimited taps</div>
+    </div>
+    <div class="stat-card">
+        <h3>Price</h3>
+        <div class="value" style="font-size: 16px; color: #a78bfa;">$4.99/month</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 20px;">Active Subscriptions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User ID</th>
+                <th>Plan</th>
+                <th>Started</th>
+                <th>Expires</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in subscriptions %}
+            <tr>
+                <td>{{ sub.user_id[:8] }}...</td>
+                <td>{{ sub.plan_type }}</td>
+                <td>{{ sub.created_at.strftime('%Y-%m-%d') if sub.created_at else 'N/A' }}</td>
+                <td>{{ sub.expires_at.strftime('%Y-%m-%d') if sub.expires_at else 'Never' }}</td>
+                <td>
+                    {% if sub.status == 'active' %}
+                    <span class="badge badge-success">Active</span>
+                    {% elif sub.status == 'cancelled' %}
+                    <span class="badge badge-warning">Cancelled</span>
+                    {% else %}
+                    <span class="badge badge-danger">Expired</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: #a1a1aa;">No subscriptions yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

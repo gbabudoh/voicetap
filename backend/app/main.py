@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 
 from app.database import init_db
 from app.routers import auth, taps, users, friends
+from app.routers.admin import router as admin_router
 
 
 @asynccontextmanager
@@ -36,6 +38,7 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(taps.router)
 app.include_router(friends.router)
+app.include_router(admin_router)
 
 
 @app.get("/")

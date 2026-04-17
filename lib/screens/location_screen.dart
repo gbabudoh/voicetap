@@ -7,7 +7,8 @@ import 'package:voicetap/utils/theme.dart';
 import 'package:voicetap/widgets/premium_widgets.dart';
 
 class LocationScreen extends StatefulWidget {
-  const LocationScreen({super.key});
+  final bool isFromLogin;
+  const LocationScreen({super.key, this.isFromLogin = false});
 
   @override
   State<LocationScreen> createState() => _LocationScreenState();
@@ -58,6 +59,12 @@ class _LocationScreenState extends State<LocationScreen> {
     HapticFeedback.mediumImpact();
     final auth = Provider.of<AuthService>(context, listen: false);
     auth.setCountry(_selectedCountry!, code, flag, hint);
+
+    // If coming from login, just pop back
+    if (widget.isFromLogin) {
+      Navigator.pop(context);
+      return;
+    }
 
     Navigator.push(
       context,

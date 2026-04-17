@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set active = "taps" %}
+
+{% block title %}Taps - VoiceTap Admin{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Taps</h1>
+    <span style="color: #a1a1aa;">Recent voice messages</span>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>From</th>
+                <th>To</th>
+                <th>Type</th>
+                <th>Created</th>
+                <th>Expires</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tap in taps %}
+            <tr>
+                <td>{{ tap.sender_id[:8] }}...</td>
+                <td>{{ tap.recipient_id[:8] }}...</td>
+                <td>
+                    {% if tap.is_text_only %}
+                    <span class="badge badge-info">Text</span>
+                    {% else %}
+                    <span class="badge badge-success">Audio</span>
+                    {% endif %}
+                </td>
+                <td>{{ tap.created_at.strftime('%Y-%m-%d %H:%M') if tap.created_at else 'N/A' }}</td>
+                <td>{{ tap.expires_at.strftime('%Y-%m-%d %H:%M') if tap.expires_at else 'Never' }}</td>
+                <td>
+                    {% if tap.is_played %}
+                    <span class="badge badge-success">Played</span>
+                    {% else %}
+                    <span class="badge badge-warning">Unplayed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #a1a1aa;">No taps yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

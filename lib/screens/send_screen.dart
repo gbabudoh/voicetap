@@ -393,7 +393,7 @@ class _SendScreenState extends State<SendScreen> {
                               ),
                             ),
                             SizedBox(width: 12),
-                            Icon(Icons.bolt_rounded),
+                            Icon(Icons.send_rounded),
                           ],
                         ),
                 ),

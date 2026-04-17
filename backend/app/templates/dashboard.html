@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set active = "dashboard" %}
+
+{% block title %}Dashboard - VoiceTap Admin{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Dashboard</h1>
+    <span style="color: #a1a1aa;">Welcome back, Admin</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Users</h3>
+        <div class="value">{{ stats.total_users }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Active Users (7d)</h3>
+        <div class="value">{{ stats.active_users }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Taps</h3>
+        <div class="value">{{ stats.total_taps }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 20px;">Recent Users</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Joined</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in recent_users %}
+            <tr>
+                <td>{{ user.name or 'Unknown' }}</td>
+                <td>{{ user.phone_number }}</td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+                <td>
+                    {% if user.is_suspended %}
+                    <span class="badge badge-danger">Suspended</span>
+                    {% else %}
+                    <span class="badge badge-success">Active</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: #a1a1aa;">No users yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

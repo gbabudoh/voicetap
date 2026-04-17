@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel
+from typing import Optional
 
 from app.database import get_db
 from app.services.auth_service import auth_service
@@ -15,7 +16,7 @@ class SendOTPRequest(BaseModel):
 class VerifyOTPRequest(BaseModel):
     phone_number: str
     code: str
-    name: str | None = None
+    name: Optional[str] = None
 
 
 class TokenResponse(BaseModel):

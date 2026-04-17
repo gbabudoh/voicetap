@@ -14,7 +14,6 @@ import 'package:voicetap/utils/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Set global SSL overrides for self-hosted VPS
   if (AppConfig.allowInsecureSsl) {
     HttpOverrides.global = _GlobalHttpOverrides();
   }
@@ -41,21 +40,20 @@ class VoiceTapApp extends StatelessWidget {
     return MaterialApp(
       title: 'VoiceTap',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       home: Consumer<AuthService>(
         builder: (context, auth, _) {
-          // Show loading while checking auth state
+          print('VoiceTapApp: Consumer rebuild - isLoading=${auth.isLoading}, isAuthenticated=${auth.isAuthenticated}');
           if (auth.isLoading) {
             return const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(),
-              ),
+              backgroundColor: Colors.white,
+              body: Center(child: CircularProgressIndicator()),
             );
           }
-          
+          // Use a key to force rebuild when auth state changes
           return auth.isAuthenticated 
-            ? const MainScreen() 
-            : const WelcomeScreen();
+            ? const MainScreen(key: ValueKey('main')) 
+            : const WelcomeScreen(key: ValueKey('welcome'));
         },
       ),
     );

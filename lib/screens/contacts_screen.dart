@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:voicetap/models/friend.dart';
 import 'package:voicetap/services/friend_service.dart';
 import 'package:voicetap/utils/theme.dart';
 import 'package:voicetap/widgets/premium_widgets.dart';
+
+class SimpleContact {
+  final String id;
+  final String name;
+  final String phone;
+  
+  SimpleContact({required this.id, required this.name, required this.phone});
+}
 
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
@@ -17,74 +22,69 @@ class ContactsScreen extends StatefulWidget {
 }
 
 class _ContactsScreenState extends State<ContactsScreen> {
-  List<Contact> _contacts = [];
-  List<Contact> _filteredContacts = [];
-  final Set<Contact> _selectedContacts = {};
-  bool _isLoading = true;
-  String _searchQuery = '';
+  List<SimpleContact> _contacts = [];
+  List<SimpleContact> _filteredContacts = [];
+  final Set<SimpleContact> _selectedContacts = {};
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _fetchContacts();
+    _loadContacts();
   }
 
-  Future<void> _fetchContacts() async {
-    var status = await Permission.contacts.status;
+  void _loadContacts() {
+    // Mock contacts for now - real device contacts can be added later
+    _contacts = [
+      SimpleContact(id: '1', name: 'Sarah Miller', phone: '+1 555 0101'),
+      SimpleContact(id: '2', name: 'Michael Chen', phone: '+1 555 0202'),
+      SimpleContact(id: '3', name: 'Emma Wilson', phone: '+1 555 0303'),
+      SimpleContact(id: '4', name: 'David Brown', phone: '+1 555 0404'),
+      SimpleContact(id: '5', name: 'Lisa Johnson', phone: '+1 555 0505'),
+      SimpleContact(id: '6', name: 'James Taylor', phone: '+1 555 0606'),
+    ];
+    _filteredContacts = _contacts;
+  }
+
+  void _filterContacts(String query) {
+    setState(() {
+      _filteredContacts = _contacts
+          .where((c) => c.name.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+
+  void _showAddContactDialog() {
+    final nameController = TextEditingController();
+    final phoneController = TextEditingController();
     
-    if (status.isDenied) {
-      status = await Permission.contacts.request();
-    }
-
-    if (status.isGranted) {
-      try {
-        final contacts = await FlutterContacts.getContacts(withProperties: true);
-        if (mounted) {
-          setState(() {
-            _contacts = contacts;
-            if (contacts.isEmpty) {
-              _contacts = [
-                Contact(displayName: 'Sarah Miller', phones: [Phone('+1 555 0101')]),
-                Contact(displayName: 'Michael Chen', phones: [Phone('+1 555 0202')]),
-                Contact(displayName: 'Emma Wilson', phones: [Phone('+1 555 0303')]),
-                Contact(displayName: 'David Brown', phones: [Phone('+1 555 0404')]),
-              ];
-            }
-            _filteredContacts = _contacts;
-            _isLoading = false;
-          });
-        }
-      } catch (e) {
-        print('Error fetching contacts: $e');
-        if (mounted) setState(() => _isLoading = false);
-      }
-    } else if (status.isPermanentlyDenied) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        _showPermissionDialog();
-      }
-    } else {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Contacts permission is required to find friends.'),
-            backgroundColor: AppTheme.accent,
-          ),
-        );
-      }
-    }
-  }
-
-  void _showPermissionDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.surface,
-        title: const Text('Contact Permission', style: TextStyle(color: AppTheme.textHigh)),
-        content: const Text(
-          'Contact access is permanently denied. Please enable it in system settings to find your friends on VoiceTap.',
-          style: TextStyle(color: AppTheme.textMed),
+        title: const Text('Add Contact', style: TextStyle(color: AppTheme.textHigh)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                labelStyle: TextStyle(color: AppTheme.textLow),
+              ),
+              style: const TextStyle(color: AppTheme.textHigh),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneController,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                labelStyle: TextStyle(color: AppTheme.textLow),
+              ),
+              keyboardType: TextInputType.phone,
+              style: const TextStyle(color: AppTheme.textHigh),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -93,33 +93,33 @@ class _ContactsScreenState extends State<ContactsScreen> {
           ),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              openAppSettings();
+              if (nameController.text.isNotEmpty && phoneController.text.isNotEmpty) {
+                setState(() {
+                  final newContact = SimpleContact(
+                    id: DateTime.now().millisecondsSinceEpoch.toString(),
+                    name: nameController.text,
+                    phone: phoneController.text,
+                  );
+                  _contacts.add(newContact);
+                  _filteredContacts = _contacts;
+                });
+                Navigator.pop(context);
+              }
             },
-            child: const Text('Open Settings', style: TextStyle(color: AppTheme.primary)),
+            child: const Text('Add', style: TextStyle(color: AppTheme.primary)),
           ),
         ],
       ),
     );
   }
 
-  void _filterContacts(String query) {
-    setState(() {
-      _searchQuery = query;
-      _filteredContacts = _contacts
-          .where((c) => c.displayName.toLowerCase().contains(query.toLowerCase()))
-          .toList();
-    });
-  }
-
-  VoiceTapFriend _addContactAsFriend(Contact contact) {
+  VoiceTapFriend _addContactAsFriend(SimpleContact contact) {
     final friendService = Provider.of<FriendService>(context, listen: false);
-    final phone = contact.phones.isNotEmpty ? contact.phones.first.number : 'Unknown';
     
     final friend = VoiceTapFriend(
       id: contact.id,
-      name: contact.displayName,
-      phoneNumber: phone,
+      name: contact.name,
+      phoneNumber: contact.phone,
       isAppUser: true,
     );
     
@@ -141,6 +141,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
         title: const Text('CONTACTS'),
         backgroundColor: Colors.transparent,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.person_add),
+            onPressed: _showAddContactDialog,
+          ),
           if (_selectedContacts.isNotEmpty)
             TextButton(
               onPressed: _confirmSelection,
@@ -180,6 +184,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                         itemBuilder: (context, index) {
                           final contact = _filteredContacts[index];
                           final isSelected = _selectedContacts.contains(contact);
+                          
                           return GlassContainer(
                             margin: const EdgeInsets.only(bottom: 12),
                             borderRadius: 16,
@@ -200,19 +205,19 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                 child: isSelected 
                                   ? const Icon(Icons.check, color: Colors.white, size: 16)
                                   : Text(
-                                      contact.displayName.isNotEmpty ? contact.displayName[0] : '?',
+                                      contact.name.isNotEmpty ? contact.name[0] : '?',
                                       style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold),
                                     ),
                               ),
                               title: Text(
-                                contact.displayName,
+                                contact.name,
                                 style: TextStyle(
                                   color: isSelected ? AppTheme.primary : AppTheme.textHigh, 
                                   fontWeight: FontWeight.bold
                                 ),
                               ),
                               subtitle: Text(
-                                contact.phones.isNotEmpty ? contact.phones.first.number : 'No phone',
+                                contact.phone,
                                 style: const TextStyle(color: AppTheme.textLow, fontSize: 12),
                               ),
                               trailing: isSelected 

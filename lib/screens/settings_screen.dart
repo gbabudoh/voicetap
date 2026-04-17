@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import 'package:voicetap/screens/welcome_screen.dart';
 import 'package:voicetap/services/auth_service.dart';
+import 'package:voicetap/screens/welcome_screen.dart';
 import 'package:voicetap/utils/theme.dart';
 import 'package:voicetap/widgets/premium_widgets.dart';
 import 'package:voicetap/widgets/voice_cloning_dialog.dart';
@@ -157,21 +157,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _handleSignOut() {
     HapticFeedback.heavyImpact();
+    final auth = Provider.of<AuthService>(context, listen: false);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppTheme.surface,
         title: const Text('Sign Out?', style: TextStyle(color: AppTheme.textHigh)),
         content: const Text('This will end your current session on this device.', style: TextStyle(color: AppTheme.textMed)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel', style: TextStyle(color: AppTheme.textLow)),
           ),
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Provider.of<AuthService>(context, listen: false).signOut();
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await auth.signOut();
+              if (mounted) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                  (route) => false,
+                );
+              }
             },
             child: const Text('Sign Out', style: TextStyle(color: AppTheme.accent)),
           ),
@@ -247,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ],
                         ),
                         const SizedBox(height: 24),
-                        const Divider(color: Colors.white10),
+                        Divider(color: AppTheme.textLow.withOpacity(0.2)),
                         const SizedBox(height: 16),
                         _buildProfileField('Name:', auth.userName ?? '—'),
                         const SizedBox(height: 12),
@@ -327,6 +334,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
         fontSize: 12,
         fontWeight: FontWeight.w900,
         letterSpacing: 2.0,
+      ),
+    );
+  }
+
+  Widget _buildThemeToggle({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required Function(bool) onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: GlassContainer(
+        opacity: 0,
+        blur: 0,
+        child: SwitchListTile(
+          value: value,
+          onChanged: onChanged,
+          secondary: Icon(icon, color: AppTheme.primary),
+          title: Text(title, style: const TextStyle(color: AppTheme.textHigh, fontWeight: FontWeight.bold)),
+          subtitle: Text(subtitle, style: const TextStyle(color: AppTheme.textLow, fontSize: 12)),
+          activeThumbColor: AppTheme.primary,
+          activeTrackColor: AppTheme.primary.withValues(alpha: 0.3),
+        ),
       ),
     );
   }

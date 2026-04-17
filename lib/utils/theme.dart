@@ -2,36 +2,36 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Brand Colors
-  static const Color obsidian = Color(0xFF08080C);
-  static const Color surface = Color(0xFF14141A);
   static const Color primary = Color(0xFF8B5CF6); // Modern Violet
   static const Color secondary = Color(0xFF06B6D4); // Cyan
   static const Color accent = Color(0xFFF43F5E); // Rose
   
-  // Text Colors
-  static const Color textHigh = Color(0xFFF8FAFC);
-  static const Color textMed = Color(0xFF94A3B8);
-  static const Color textLow = Color(0xFF475569);
-  
-  // Neon Accents
-  static const Color neonPurple = Color(0xFFC084FC);
-  static const Color neonCyan = Color(0xFF22D3EE);
+  // Light Theme Colors
+  static const Color background = Color(0xFFF8FAFC);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color textHigh = Color(0xFF1E293B);
+  static const Color textMed = Color(0xFF64748B);
+  static const Color textLow = Color(0xFF94A3B8);
   
   // Glassmorphism
-  static Color glassBg = Colors.white.withOpacity(0.05);
-  static Color glassBorder = Colors.white.withOpacity(0.1);
+  static Color get glassBg => primary.withValues(alpha: 0.08);
+  static Color get glassBorder => primary.withValues(alpha: 0.15);
+  
+  // Legacy aliases
+  static const Color darkBg = background;
+  static const Color obsidian = background;
+  static const Color neonPurple = primary;
+  static const Color neonCyan = secondary;
 
-  static const Color darkBg = obsidian;
-
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: obsidian,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: background,
       primaryColor: primary,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary,
-        brightness: Brightness.dark,
+        brightness: Brightness.light,
         surface: surface,
         primary: primary,
         secondary: secondary,
@@ -47,14 +47,15 @@ class AppTheme {
           fontWeight: FontWeight.w800,
           letterSpacing: 2.0,
         ),
+        iconTheme: IconThemeData(color: textHigh),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFF0D0D12),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surface,
         selectedItemColor: primary,
         unselectedItemColor: textLow,
         type: BottomNavigationBarType.fixed,
-        elevation: 0,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        elevation: 8,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(color: textHigh, fontWeight: FontWeight.w900, letterSpacing: -1.0),
@@ -66,23 +67,32 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
-          elevation: 0,
+          elevation: 2,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Color(0xFF1A1A24),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide.none,
-        ),
+        fillColor: Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
         hintStyle: const TextStyle(color: textLow),
         contentPadding: const EdgeInsets.all(24),
       ),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
     );
   }
+  
+  // Keep darkTheme as alias to lightTheme
+  static ThemeData get darkTheme => lightTheme;
 }

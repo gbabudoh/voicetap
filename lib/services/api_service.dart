@@ -8,26 +8,29 @@ import 'package:voicetap/services/config_service.dart';
 
 class ApiService {
   late final http.Client _client;
-  late final Minio _minio;
+  Minio? _minio;
 
   ApiService() {
     _initializeClient();
+  }
+  
+  void _initMinio() {
+    if (_minio != null) return;
     
-    // Determine if we should use SSL based on the endpoint
-    final isSecure = AppConfig.minioEndpoint.startsWith('https');
-    final cleanEndpoint = AppConfig.minioEndpoint
-        .replaceFirst('https://', '')
-        .replaceFirst('http://', '');
+    try {
+      final isSecure = AppConfig.minioEndpoint.startsWith('https');
+      final cleanEndpoint = AppConfig.minioEndpoint
+          .replaceFirst('https://', '')
+          .replaceFirst('http://', '');
 
-    _minio = Minio(
-      endPoint: cleanEndpoint,
-      accessKey: AppConfig.minioAccessKey,
-      secretKey: AppConfig.minioSecretKey,
-      useSSL: isSecure,
-    );
-    
-    if (isSecure && RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(cleanEndpoint)) {
-      print('WARNING: Minio endpoint is an IP address with HTTPS. This often causes "TLSV1_ALERT_UNRECOGNIZED_NAME" (SNI error). Consider using a domain name.');
+      _minio = Minio(
+        endPoint: cleanEndpoint,
+        accessKey: AppConfig.minioAccessKey,
+        secretKey: AppConfig.minioSecretKey,
+        useSSL: isSecure,
+      );
+    } catch (e) {
+      print('MinIO init error: $e');
     }
   }
 
@@ -35,19 +38,20 @@ class ApiService {
     _client = http.Client();
   }
 
-  /// Uploads a voice file to Minio
   Future<String?> uploadToMinio(File file, {String destDir = 'taps'}) async {
+    _initMinio();
+    if (_minio == null) return null;
+    
     final extension = file.path.split('.').last;
     final fileName = 'tap_${const Uuid().v4()}.$extension';
     
     try {
-      // Ensure bucket exists (optional, could be done once at startup)
-      final exists = await _minio.bucketExists(AppConfig.minioBucket);
+      final exists = await _minio!.bucketExists(AppConfig.minioBucket);
       if (!exists) {
-        await _minio.makeBucket(AppConfig.minioBucket);
+        await _minio!.makeBucket(AppConfig.minioBucket);
       }
 
-      await _minio.fPutObject(
+      await _minio!.fPutObject(
         AppConfig.minioBucket,
         '$destDir/$fileName',
         file.path,
@@ -60,7 +64,6 @@ class ApiService {
     }
   }
 
-  /// Saves Tap metadata to PostgreSQL (via PostgREST)
   Future<bool> saveToPostgres(TapMessage message) async {
     try {
       final response = await _client.post(
@@ -72,7 +75,6 @@ class ApiService {
         },
         body: message.toJson(),
       );
-
       return response.statusCode == 201;
     } catch (e) {
       print('Postgres Save Error: $e');
@@ -80,7 +82,6 @@ class ApiService {
     }
   }
 
-  /// Sends a push notification via ntfy
   Future<void> sendNotification(String recipientId, String senderName) async {
     try {
       await _client.post(
@@ -97,7 +98,6 @@ class ApiService {
     }
   }
 
-  /// Complex method to send a Tap to multiple recipients
   Future<void> broadcastTap({
     required List<String> recipientIds,
     required String senderId,
@@ -105,11 +105,9 @@ class ApiService {
     required String text,
     required File audioFile,
   }) async {
-    // 1. Upload file once
     final audioUrl = await uploadToMinio(audioFile);
     if (audioUrl == null) return;
 
-    // 2. Send to each recipient
     for (final recipientId in recipientIds) {
       final message = TapMessage(
         id: const Uuid().v4(),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:voicetap/screens/taps_screen.dart';
 import 'package:voicetap/screens/send_screen.dart';
 import 'package:voicetap/screens/settings_screen.dart';
+import 'package:voicetap/utils/theme.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -29,7 +30,7 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: Colors.white.withOpacity(0.05), width: 1),
+            top: BorderSide(color: AppTheme.primary.withOpacity(0.1), width: 1),
           ),
         ),
         child: BottomNavigationBar(
@@ -38,13 +39,13 @@ class _MainScreenState extends State<MainScreen> {
           type: BottomNavigationBarType.fixed,
           items: const [
             BottomNavigationBarItem(
-              icon: Icon(Icons.bolt_outlined),
-              activeIcon: Icon(Icons.bolt_rounded),
+              icon: Icon(Icons.mic_none_rounded),
+              activeIcon: Icon(Icons.mic_rounded),
               label: 'SEND',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.forum_outlined),
-              activeIcon: Icon(Icons.forum_rounded),
+              icon: Icon(Icons.graphic_eq_outlined),
+              activeIcon: Icon(Icons.graphic_eq_rounded),
               label: 'TAPS',
             ),
             BottomNavigationBarItem(

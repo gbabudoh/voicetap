@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:voicetap/screens/main_screen.dart';
 import 'package:voicetap/screens/location_screen.dart';
+import 'package:voicetap/screens/login_screen.dart';
 import 'package:voicetap/utils/theme.dart';
 import 'package:voicetap/widgets/premium_widgets.dart';
 
@@ -104,6 +105,28 @@ class WelcomeScreen extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.0,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context).push(
+                        PageRouteBuilder(
+                          pageBuilder: (_, __, ___) => const LoginScreen(),
+                          transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
+                          transitionDuration: const Duration(milliseconds: 400),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'Already have an account? Sign In',
+                      style: TextStyle(
+                        color: AppTheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

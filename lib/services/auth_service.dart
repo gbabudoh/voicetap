@@ -192,6 +192,7 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    print('AuthService: signOut called');
     await _api.clearToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
@@ -206,6 +207,8 @@ class AuthService extends ChangeNotifier {
     _selectedCountryHint = null;
     _isPremium = false;
     
+    print('AuthService: isAuthenticated = $_isAuthenticated, calling notifyListeners');
     notifyListeners();
+    print('AuthService: notifyListeners called');
   }
 }

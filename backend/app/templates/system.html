@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set active = "system" %}
+
+{% block title %}System - VoiceTap Admin{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>System Status</h1>
+    <span style="color: #a1a1aa;">Service health monitoring</span>
+</div>
+
+<div class="stats-grid">
+    {% for name, service in services.items() %}
+    <div class="stat-card">
+        <h3>{{ name|capitalize }}</h3>
+        <div style="margin: 10px 0;">
+            {% if service.status == 'online' %}
+            <span class="badge badge-success">● Online</span>
+            {% elif service.status == 'offline' %}
+            <span class="badge badge-danger">● Offline</span>
+            {% else %}
+            <span class="badge badge-warning">● Unknown</span>
+            {% endif %}
+        </div>
+        <div style="font-size: 12px; color: #a1a1aa;">{{ service.message }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 20px;">Configuration</h2>
+    <table>
+        <tbody>
+            <tr>
+                <td style="color: #a1a1aa; width: 200px;">MinIO Endpoint</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">{{ settings.minio_endpoint }}</code></td>
+            </tr>
+            <tr>
+                <td style="color: #a1a1aa;">MinIO Bucket</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">{{ settings.minio_bucket }}</code></td>
+            </tr>
+            <tr>
+                <td style="color: #a1a1aa;">ntfy Endpoint</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">{{ settings.ntfy_endpoint }}</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <h2 style="margin-bottom: 20px;">API Endpoints</h2>
+    <table>
+        <tbody>
+            <tr>
+                <td style="color: #a1a1aa; width: 200px;">Auth</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">POST /api/auth/send-otp, /api/auth/verify-otp</code></td>
+            </tr>
+            <tr>
+                <td style="color: #a1a1aa;">Users</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">GET/PUT /api/users/me</code></td>
+            </tr>
+            <tr>
+                <td style="color: #a1a1aa;">Taps</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">GET/POST /api/taps</code></td>
+            </tr>
+            <tr>
+                <td style="color: #a1a1aa;">Friends</td>
+                <td><code style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">GET/POST /api/friends</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
