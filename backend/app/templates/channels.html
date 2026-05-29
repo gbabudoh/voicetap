@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Channels - VoiceTap Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>📢 Channels</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Channels</h3>
+        <div class="value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Verified</h3>
+        <div class="value" style="color: #3b82f6;">{{ stats.verified }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Subscribers</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for channel in channels %}
+            <tr>
+                <td>
+                    {{ channel.name }}
+                    {% if channel.is_verified %}
+                    <span style="color: #3b82f6;">✓</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-info">{{ channel.category.value if channel.category else 'other' }}</span></td>
+                <td>{{ channel.subscriber_count }}</td>
+                <td>
+                    {% if channel.is_suspended %}
+                    <span class="badge badge-danger">Suspended</span>
+                    {% else %}
+                    <span class="badge badge-success">Active</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form action="/admin/channels/{{ channel.id }}/verify" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;">
+                            {% if channel.is_verified %}Unverify{% else %}Verify{% endif %}
+                        </button>
+                    </form>
+                    <form action="/admin/channels/{{ channel.id }}/suspend" method="post" style="display:inline;">
+                        <button type="submit" class="btn {% if channel.is_suspended %}btn-primary{% else %}btn-danger{% endif %}" style="padding: 5px 10px; font-size: 12px;">
+                            {% if channel.is_suspended %}Unsuspend{% else %}Suspend{% endif %}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align: center; color: #a1a1aa;">No channels yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

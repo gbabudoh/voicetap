@@ -1,26 +1,47 @@
 {% extends "base.html" %}
-{% set active = "dashboard" %}
-
 {% block title %}Dashboard - VoiceTap Admin{% endblock %}
-
 {% block content %}
 <div class="header">
-    <h1>Dashboard</h1>
-    <span style="color: #a1a1aa;">Welcome back, Admin</span>
+    <h1>📊 Dashboard</h1>
+    <span style="color: #a1a1aa;">Last updated: {{ now().strftime('%Y-%m-%d %H:%M') if now else 'Now' }}</span>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <h3>Total Users</h3>
+        <h3>👥 Total Users</h3>
         <div class="value">{{ stats.total_users }}</div>
+        <small style="color: #22c55e;">+{{ stats.new_users_today }} today</small>
     </div>
     <div class="stat-card">
-        <h3>Active Users (7d)</h3>
+        <h3>🎤 Total Taps</h3>
+        <div class="value">{{ stats.total_taps }}</div>
+        <small style="color: #22c55e;">+{{ stats.taps_today }} today</small>
+    </div>
+    <div class="stat-card">
+        <h3>📢 Channels</h3>
+        <div class="value">{{ stats.total_channels }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>🟢 Active Users (7d)</h3>
         <div class="value">{{ stats.active_users }}</div>
     </div>
     <div class="stat-card">
-        <h3>Total Taps</h3>
-        <div class="value">{{ stats.total_taps }}</div>
+        <h3>💎 Paid Subscribers</h3>
+        <div class="value">{{ stats.paid_subscribers }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>💰 Monthly Revenue</h3>
+        <div class="value">{{ stats.monthly_revenue }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>📣 Ad Revenue</h3>
+        <div class="value">{{ stats.ad_revenue }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>🛡️ Pending Moderation</h3>
+        <div class="value" style="color: {% if stats.pending_moderation > 0 %}#ef4444{% else %}#22c55e{% endif %}">
+            {{ stats.pending_moderation }}
+        </div>
     </div>
 </div>
 
@@ -38,9 +59,9 @@
         <tbody>
             {% for user in recent_users %}
             <tr>
-                <td>{{ user.name or 'Unknown' }}</td>
+                <td>{{ user.name }}</td>
                 <td>{{ user.phone_number }}</td>
-                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</td>
                 <td>
                     {% if user.is_suspended %}
                     <span class="badge badge-danger">Suspended</span>
@@ -48,10 +69,6 @@
                     <span class="badge badge-success">Active</span>
                     {% endif %}
                 </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="4" style="text-align: center; color: #a1a1aa;">No users yet</td>
             </tr>
             {% endfor %}
         </tbody>

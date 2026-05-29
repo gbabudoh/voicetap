@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}VTA Analytics - VoiceTap Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>🤖 VTA Analytics</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Commands</h3>
+        <div class="value">{{ stats.total_usage }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Success Rate</h3>
+        <div class="value" style="color: #22c55e;">{{ stats.success_rate }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Avg Response Time</h3>
+        <div class="value">{{ stats.avg_processing_time }}</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+    <div class="card">
+        <h3 style="margin-bottom: 16px;">📊 Usage by Intent</h3>
+        {% for intent, count in intent_stats.items() %}
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <span>{{ intent }}</span>
+            <span style="color: #a78bfa; font-weight: bold;">{{ count }}</span>
+        </div>
+        {% else %}
+        <p style="color: #a1a1aa;">No data yet</p>
+        {% endfor %}
+    </div>
+    
+    <div class="card">
+        <h3 style="margin-bottom: 16px;">📈 Daily Usage (7 days)</h3>
+        <div style="display: flex; align-items: flex-end; height: 150px; gap: 8px;">
+            {% for day in daily_usage %}
+            {% set max_count = daily_usage|map(attribute='count')|max or 1 %}
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                <div style="background: linear-gradient(to top, #a78bfa, #7c3aed); width: 100%; height: {{ (day.count / max_count * 120)|int }}px; border-radius: 4px 4px 0 0;"></div>
+                <span style="font-size: 10px; color: #a1a1aa; margin-top: 4px;">{{ day.date }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Recent Commands</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Intent</th>
+                <th>Input</th>
+                <th>Status</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usage in recent_usage %}
+            <tr>
+                <td><span class="badge badge-info">{{ usage.intent_type }}</span></td>
+                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ usage.raw_text or '-' }}</td>
+                <td>
+                    {% if usage.success %}
+                    <span class="badge badge-success">Success</span>
+                    {% else %}
+                    <span class="badge badge-danger">Failed</span>
+                    {% endif %}
+                </td>
+                <td>{{ usage.created_at.strftime('%m/%d %H:%M') if usage.created_at else '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align: center; color: #a1a1aa;">No VTA usage yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

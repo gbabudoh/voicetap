@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Voice Ads - VoiceTap Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>📣 Voice Ads</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Impressions</h3>
+        <div class="value">{{ stats.total_impressions }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Clicks</h3>
+        <div class="value">{{ stats.total_clicks }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>CTR</h3>
+        <div class="value">{{ stats.ctr }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Revenue</h3>
+        <div class="value" style="color: #22c55e;">{{ stats.total_revenue }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Active Ads</h3>
+        <div class="value">{{ stats.active_ads }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Duration</th>
+                <th>Budget</th>
+                <th>Spent</th>
+                <th>Impressions</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ad in ads %}
+            <tr>
+                <td>{{ ad.title }}</td>
+                <td>{{ ad.duration_seconds }}s</td>
+                <td>${{ "%.2f"|format(ad.budget) }}</td>
+                <td>${{ "%.2f"|format(ad.spent) }}</td>
+                <td>{{ ad.impressions }}</td>
+                <td>
+                    {% if ad.status.value == 'active' %}
+                    <span class="badge badge-success">Active</span>
+                    {% elif ad.status.value == 'pending' %}
+                    <span class="badge badge-warning">Pending</span>
+                    {% elif ad.status.value == 'rejected' %}
+                    <span class="badge badge-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge badge-info">{{ ad.status.value }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form action="/admin/ads/{{ ad.id }}/status" method="post" style="display:inline;">
+                        <select name="status" onchange="this.form.submit()" style="padding: 5px; border-radius: 4px; background: rgba(255,255,255,0.1); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.2);">
+                            {% for s in statuses %}
+                            <option value="{{ s }}" {% if ad.status.value == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align: center; color: #a1a1aa;">No ads yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Moderation - VoiceTap Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>🛡️ Content Moderation</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>⏳ Pending Review</h3>
+        <div class="value" style="color: {% if stats.pending > 0 %}#eab308{% else %}#22c55e{% endif %}">{{ stats.pending }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>🚩 Flagged</h3>
+        <div class="value" style="color: {% if stats.flagged > 0 %}#ef4444{% else %}#22c55e{% endif %}">{{ stats.flagged }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Reason</th>
+                <th>AI Score</th>
+                <th>Status</th>
+                <th>Reported</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><span class="badge badge-info">{{ item.content_type }}</span></td>
+                <td>{{ item.reason or '-' }}</td>
+                <td>
+                    {% if item.ai_score %}
+                    <span style="color: {% if item.ai_score > 0.7 %}#ef4444{% elif item.ai_score > 0.4 %}#eab308{% else %}#22c55e{% endif %}">
+                        {{ "%.0f"|format(item.ai_score * 100) }}%
+                    </span>
+                    {% else %}-{% endif %}
+                </td>
+                <td>
+                    {% if item.status.value == 'pending' %}
+                    <span class="badge badge-warning">Pending</span>
+                    {% elif item.status.value == 'approved' %}
+                    <span class="badge badge-success">Approved</span>
+                    {% elif item.status.value == 'rejected' %}
+                    <span class="badge badge-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge badge-danger">Flagged</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.created_at.strftime('%m/%d %H:%M') if item.created_at else '-' }}</td>
+                <td>
+                    {% if item.status.value == 'pending' %}
+                    <form action="/admin/moderation/{{ item.id }}/action" method="post" style="display:inline;">
+                        <input type="hidden" name="status" value="approved">
+                        <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;">✓ Approve</button>
+                    </form>
+                    <form action="/admin/moderation/{{ item.id }}/action" method="post" style="display:inline;">
+                        <input type="hidden" name="status" value="rejected">
+                        <input type="hidden" name="action" value="content_removed">
+                        <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">✗ Reject</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #a1a1aa;">{{ item.action_taken or 'Reviewed' }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align: center; color: #a1a1aa;">No moderation items</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
