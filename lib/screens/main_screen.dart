@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:voicetap/screens/taps_screen.dart';
 import 'package:voicetap/screens/send_screen.dart';
 import 'package:voicetap/screens/settings_screen.dart';
+import 'package:voicetap/screens/channel_screen.dart';
+import 'package:voicetap/screens/vta_screen.dart';
 import 'package:voicetap/utils/theme.dart';
 
 class MainScreen extends StatefulWidget {
@@ -17,6 +20,7 @@ class _MainScreenState extends State<MainScreen> {
   final List<Widget> _screens = [
     const SendScreen(),
     const TapsScreen(),
+    const ChannelScreen(),
     const SettingsScreen(),
   ];
 
@@ -26,6 +30,18 @@ class _MainScreenState extends State<MainScreen> {
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
+      ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'vta_fab',
+        onPressed: () {
+          HapticFeedback.mediumImpact();
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const VTAScreen()),
+          );
+        },
+        backgroundColor: AppTheme.primary,
+        child: const Icon(Icons.assistant, color: Colors.white),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -47,6 +63,11 @@ class _MainScreenState extends State<MainScreen> {
               icon: Icon(Icons.graphic_eq_outlined),
               activeIcon: Icon(Icons.graphic_eq_rounded),
               label: 'TAPS',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.podcasts_outlined),
+              activeIcon: Icon(Icons.podcasts),
+              label: 'CHANNELS',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline_rounded),

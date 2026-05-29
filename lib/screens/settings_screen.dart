@@ -4,6 +4,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:voicetap/services/auth_service.dart';
 import 'package:voicetap/screens/welcome_screen.dart';
+import 'package:voicetap/screens/subscription_screen.dart';
+import 'package:voicetap/screens/scheduled_taps_screen.dart';
+import 'package:voicetap/screens/vta_screen.dart';
 import 'package:voicetap/utils/theme.dart';
 import 'package:voicetap/widgets/premium_widgets.dart';
 import 'package:voicetap/widgets/voice_cloning_dialog.dart';
@@ -278,6 +281,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: 'Clone My Voice',
                   subtitle: 'Record or update your 15-second sample.',
                   onTap: _openVoiceCloning,
+                ),
+                
+                const SizedBox(height: 32),
+                _buildSectionHeader('SUPER APP FEATURES'),
+                const SizedBox(height: 16),
+                _buildSettingsTile(
+                  icon: Icons.assistant_rounded,
+                  title: 'VTA - VoiceTap Agent',
+                  subtitle: 'Your voice-powered personal assistant.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const VTAScreen()),
+                  ),
+                ),
+                _buildSettingsTile(
+                  icon: Icons.star_rounded,
+                  title: 'VoiceTap Premium',
+                  subtitle: 'Unlock ad-free experience and more.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
+                  ),
+                ),
+                _buildSettingsTile(
+                  icon: Icons.schedule_rounded,
+                  title: 'Scheduled Taps',
+                  subtitle: 'View and manage scheduled messages.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ScheduledTapsScreen()),
+                  ),
                 ),
                 
                 const SizedBox(height: 32),

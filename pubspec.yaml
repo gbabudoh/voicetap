@@ -45,6 +45,18 @@ dependencies:
   minio_new: ^1.0.2
   record: ^6.1.2
   shared_preferences: ^2.5.4
+  
+  # Super App Enhancement Dependencies
+  sqflite: ^2.3.3+2                    # Local SQLite database for offline storage
+  connectivity_plus: ^6.0.5            # Network connectivity monitoring
+  web_socket_channel: ^3.0.1           # WebSocket for listen parties
+  in_app_purchase: ^3.2.0              # Premium subscriptions
+  workmanager: ^0.5.2                  # Background task scheduling
+  tflite_flutter: ^0.11.0              # TensorFlow Lite for on-device ML
+  speech_to_text: ^7.0.0               # On-device speech recognition
+  flutter_local_notifications: ^18.0.1 # Local notifications for keywords
+  crypto: ^3.0.5                       # Encryption for voiceprint storage
+  path: ^1.9.0                         # Path manipulation utilities
 
 dev_dependencies:
   flutter_test:

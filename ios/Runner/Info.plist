@@ -30,6 +30,8 @@
 	<string>VoiceTap needs access to your contacts to let you add friends and send invites.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>VoiceTap needs access to your microphone to clone your voice for personal Taps.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>VoiceTap needs speech recognition to understand your voice commands in VTA.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

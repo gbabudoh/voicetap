@@ -370,34 +370,37 @@ class _SendScreenState extends State<SendScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: _isSending ? null : _handleSend,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(72),
-                    backgroundColor: AppTheme.primary,
-                    shadowColor: AppTheme.primary.withOpacity(0.4),
-                    elevation: 15,
-                  ),
-                  child: _isSending
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'SEND TAP',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 2.5,
+                const SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.only(right: 70), // Space for VTA FAB
+                  child: ElevatedButton(
+                    onPressed: _isSending ? null : _handleSend,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                      backgroundColor: AppTheme.primary,
+                      shadowColor: AppTheme.primary.withOpacity(0.4),
+                      elevation: 10,
+                    ),
+                    child: _isSending
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'SEND TAP',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 2.0,
+                                ),
                               ),
-                            ),
-                            SizedBox(width: 12),
-                            Icon(Icons.send_rounded),
-                          ],
-                        ),
+                              SizedBox(width: 10),
+                              Icon(Icons.send_rounded, size: 20),
+                            ],
+                          ),
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
               ],
             ),
           ),
